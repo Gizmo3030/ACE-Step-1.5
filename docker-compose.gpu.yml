@@ -1,0 +1,16 @@
+services:
+  acestep:
+    image: ghcr.io/astral-sh/uv:python3.11-bookworm
+    container_name: ace-step-api
+    working_dir: /acestep
+    command: sh -lc "uv run acestep-api --port 8001"
+    volumes:
+      - ${ACESTEP_PATH:-../ACE-Step-1.5}:/acestep
+    ports:
+      - "8001:8001"
+    gpus: all
+    restart: unless-stopped
+
+  server:
+    environment:
+      ACESTEP_API_URL: http://acestep:8001

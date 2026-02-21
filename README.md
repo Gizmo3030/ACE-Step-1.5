@@ -235,6 +235,68 @@ Open **http://localhost:3000** and start creating!
 
 ---
 
+## 🐳 Docker Compose
+
+You can run the **frontend + backend** in containers and keep ACE-Step API running on your host machine.
+
+### 1) Start ACE-Step API on host (port 8001)
+
+```bash
+cd /path/to/ACE-Step-1.5
+uv run acestep --port 8001 --enable-api --backend pt --server-name 0.0.0.0
+```
+
+### 2) Start ACE-Step UI with Compose
+
+```bash
+cd ace-step-ui
+docker compose up -d --build
+```
+
+Open: **http://localhost:3000**
+
+### Useful commands
+
+```bash
+# View logs
+docker compose logs -f
+
+# Stop containers
+docker compose down
+
+# Stop and remove volumes (resets DB/audio)
+docker compose down -v
+```
+
+### Notes
+
+- `docker-compose.yml` defaults `ACESTEP_API_URL` to `http://host.docker.internal:8001`.
+- If needed, override it when starting compose:
+
+```bash
+ACESTEP_API_URL=http://host.docker.internal:8001 docker compose up -d --build
+```
+
+### Use Host GPU from Docker (Linux + NVIDIA)
+
+If you want Docker to run ACE-Step API and use your host GPU, use the GPU override file:
+
+```bash
+cd ace-step-ui
+cp .env.docker.example .env.docker
+# edit .env.docker and set ACESTEP_PATH
+docker compose --env-file .env.docker -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
+```
+
+This starts the extra `acestep` container with `gpus: all` and routes backend requests to it.
+
+Requirements:
+- NVIDIA driver installed on host
+- NVIDIA Container Toolkit installed (`nvidia-ctk`, `nvidia-container-runtime`)
+- Docker Compose v2+
+
+---
+
 ## 📦 Installation
 
 ### 1. Install ACE-Step (The AI Engine)
