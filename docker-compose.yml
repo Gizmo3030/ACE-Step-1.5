@@ -1,0 +1,38 @@
+services:
+  server:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: ace-step-server
+    environment:
+      NODE_ENV: development
+      PORT: 3001
+      FRONTEND_URL: http://localhost:3000
+      ACESTEP_API_URL: ${ACESTEP_API_URL:-http://host.docker.internal:8001}
+      DATABASE_PATH: /data/acestep.db
+      AUDIO_DIR: /app/public/audio
+    ports:
+      - "3001:3001"
+    volumes:
+      - server_data:/data
+      - server_audio:/app/public/audio
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: ace-step-frontend
+    environment:
+      BACKEND_PROXY_TARGET: http://server:3001
+    ports:
+      - "3000:3000"
+    depends_on:
+      - server
+    restart: unless-stopped
+
+volumes:
+  server_data:
+  server_audio:
